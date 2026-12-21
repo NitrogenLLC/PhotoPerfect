@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PhotoPerfect: a Nitrogen product</title>
+<meta name="claude:search" content="PhotoPerfect is a mobile-first virtual fitting room that works offline as an installable web app. Add a photo of yourself or use a mannequin, then browse clothes in horizontally scrolling rows by section (tops, bottoms, outerwear, dresses, shoes, hats, glasses) and tap to try them on. A body-pose AI model runs on the device to auto-fit clothes. Dark, minimal phone layout with a draggable closet sheet.">
+<meta name="description" content="PhotoPerfect: virtual try-on with on-device AI. Your photos never leave your phone. A Nitrogen product.">
+<meta name="theme-color" content="#0b1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PhotoPerfect">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:dark light;--bg:#0b1117;--panel:#111a23;--panel2:#18232f;--line:#223140;--tx:#e9eff6;--mut:#8b9bad;--ac:#3dd6c4;--ac2:#7aa8ff;--on:#04201c}
+@media (prefers-color-scheme:light){:root{--bg:#f2f5f8;--panel:#fff;--panel2:#f1f5f9;--line:#dbe3ec;--tx:#101923;--mut:#566679;--ac:#0d9488;--ac2:#3b66d6;--on:#fff}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="11" rx="6.5" ry="8.5"/><path d="M8.5 7.5c1-1.2 2.6-1.8 4.2-1.6"/><path d="M8 22h8"/></svg></span>
+      <span class="bn"><b>PhotoPerfect</b><small>a Nitrogen product</small></span>
+    </div>
+    <div class="acts">
+      <button class="ib" id="undo" type="button" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+      <button class="ib" id="redo" type="button" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+      <button class="ib" id="cmp" type="button" aria-label="Hold to compare with your original photo" disabled><svg viewBox="0 0 24 24"><path d="M12 3v18"/><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h2M15 12h2"/></svg></button>
+      <button class="ib" id="save" type="button" aria-label="Save or share your look" disabled><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg></button>
+      <button class="ib" id="menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button>
+    </div>
+  </header>
+
+  <nav id="modes" role="tablist" aria-label="Mode">
+    <button type="button" role="tab" data-mode="overlay" class="on" aria-selected="true">Overlay<small>instant</small></button>
+    <button type="button" role="tab" data-mode="generate" aria-selected="false">Generate<small>AI image</small></button>
+  </nav>
+
+  <main id="stage">
+    <div id="canvases"><canvas id="cv" role="img" aria-label="Try-on preview. Drag a garment to move it."></canvas><canvas id="gd" aria-hidden="true"></canvas></div>
+
+    <div id="empty">
+      <div class="hero" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="26" r="12"/><path d="M26 86c0-14 9-26 22-26s22 12 22 26"/><path d="M30 54l-12-8M66 54l12-8" opacity=".5"/></svg></div>
+      <h1>See it on you first</h1>
+      <p>Add a photo, then tap any piece below to try it on. The AI runs on your phone, so your photo never leaves it.</p>
+      <div class="ctas">
+        <button class="btn pri" id="bCam" type="button"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take a photo</button>
+        <button class="btn" id="bLib" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Choose from library</button>
+        <button class="btn ghost" id="bMan" type="button">Try the mannequin</button>
+      </div>
+      <p class="tip">Best results: stand facing the camera with arms slightly away from your body, plain fitted top.</p>
+    </div>
+
+    <div class="chip load" id="ai" role="status"><i></i><span>Loading on-device AI…</span></div>
+    <button class="fab" id="swap" type="button" aria-label="Change photo" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+    <div id="ios" hidden><span>Install PhotoPerfect: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span><button type="button" id="iosX" aria-label="Dismiss">&times;</button></div>
+
+    <div id="tools" hidden role="toolbar" aria-label="Selected item">
+      <button type="button" id="tFit"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="3"/></svg>Fit</button>
+      <button type="button" id="tFlip"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7L3 12l5 5V7zM16 7l5 5-5 5V7z"/></svg>Flip</button>
+      <button type="button" id="tAdj"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Adjust</button>
+      <button type="button" id="tDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remove</button>
+    </div>
+    <div id="genbar" hidden>
+      <p id="genHint" hidden>Pick a piece below to set where it goes, then tap Generate.</p>
+      <button class="btn" id="genEdit" type="button" hidden>Edit placement</button>
+      <button class="btn pri" id="genGo" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Generate look</span></button>
+    </div>
+    <div id="genprog" hidden role="status"><div class="gpc"><b id="gpText">Working…</b><div class="gpb"><i id="gpBar"></i></div><small>Runs on this device. It can take a while, and your photo is never uploaded.</small></div></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <section id="sheet" aria-label="Closet">
+    <div id="grab" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the closet" tabindex="0"><i></i></div>
+    <div id="onb">
+      <div class="hero" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 18l-18 10 8 14 8-4v40h32V38l8 4 8-14-18-10c-2 6-7 9-14 9s-12-3-14-9z"/></svg></div>
+      <h2>Add your clothes</h2>
+      <p>PhotoPerfect has no built-in wardrobe. Take or upload photos of your own pieces, ideally laid flat on a plain background. They stay on this device.</p>
+      <b class="lab">What are you adding?</b>
+      <div id="onbGrid"></div>
+    </div>
+    <nav id="chips" aria-label="Closet sections"></nav>
+    <div id="rows"></div>
+  </section>
+</div>
+
+<dialog id="dMenu" aria-label="Menu"><div class="dl">
+  <h2>PhotoPerfect <small>a Nitrogen product</small></h2>
+  <div class="kv"><span>On-device AI</span><b id="mAi">Loading…</b></div>
+  <div class="kv"><span>Generate model</span><b id="mGen">Not checked</b></div>
+  <div class="kv"><span>Works offline</span><b id="mOff">Checking…</b></div>
+  <div class="kv"><span>My clothes</span><b id="mCloset">0 items</b></div>
+  <button class="btn pri wide" id="bInstall" type="button" hidden>Install app</button>
+  <p class="note" id="iosNote" hidden>On iPhone or iPad: tap the Share button, then <b>Add to Home Screen</b>.</p>
+  <p class="note">Your photo is processed on this device and is never uploaded. Only the clothes you add are saved, and only on this device.</p>
+  <button class="btn wide" id="bClear" type="button">Clear my clothes</button>
+  <div class="links">
+    <a href="https://raw.githubusercontent.com/NitrogenLLC/Dependency-System/refs/heads/main/Resources/Legal%20Documents/TermsOfService.txt" target="_blank" rel="noopener">Terms of Service</a>
+    <a href="https://raw.githubusercontent.com/NitrogenLLC/Dependency-System/refs/heads/main/Resources/Legal%20Documents/PrivacyPolicy.txt" target="_blank" rel="noopener">Privacy Policy</a>
+    <a href="https://raw.githubusercontent.com/NitrogenLLC/Dependency-System/refs/heads/main/Resources/Legal%20Documents/EndUserLicenseAgreement.txt" target="_blank" rel="noopener">EULA</a>
+    <a href="https://raw.githubusercontent.com/NitrogenLLC/Dependency-System/refs/heads/main/Resources/Legal%20Documents/AB043_Waiver.txt" target="_blank" rel="noopener">AB043 Waiver</a>
+  </div>
+  <p class="note">Previews are an approximate overlay, not a measurement of real-world fit or sizing. &copy; 2026 Nitrogen LLC.</p>
+  <button class="btn wide" id="mClose" type="button">Close</button>
+</div></dialog>
+
+<dialog id="dGen" aria-label="Generate model"><div class="dl">
+  <h2>Generate needs a local model</h2>
+  <p class="note">Generate makes a real image with an AI model that runs entirely on your phone. No model is installed yet. Overlay mode works without one.</p>
+  <p class="note">To enable it, host a model under <b>models/tryon/</b> next to this app (see the README there). It downloads once, is stored on the device, and then works offline.</p>
+  <button class="btn pri wide" id="gClose" type="button">OK</button>
+</div></dialog>
+
+<dialog id="dAdj" aria-label="Adjust item"><div class="dl">
+  <h2 id="adjTitle">Adjust</h2>
+  <div class="row"><label for="aScale">Size</label><input id="aScale" type="range" min="10" max="400" value="100"><output id="oScale">100%</output></div>
+  <div class="row"><label for="aRot">Rotate</label><input id="aRot" type="range" min="-180" max="180" value="0"><output id="oRot">0°</output></div>
+  <div class="row"><label for="aOp">Opacity</label><input id="aOp" type="range" min="20" max="100" value="100"><output id="oOp">100%</output></div>
+  <div id="cutBox">
+    <div class="row"><label for="aBg">Cut out</label><input id="aBg" type="checkbox" checked><span class="note" style="margin:0">Remove the photo background</span></div>
+    <div class="row"><label for="aTol">Sensitivity</label><input id="aTol" type="range" min="5" max="100" value="40"><output id="oTol">40</output></div>
+    <p class="note">Parts of the garment missing? Lower sensitivity. Background left over? Raise it.</p>
+  </div>
+  <button class="btn pri wide" id="aDone" type="button">Done</button>
+</div></dialog>
+
+<dialog id="dItem" aria-label="Edit item"><div class="dl">
+  <h2>Edit item</h2>
+  <label class="lab" for="iName">Name</label><input id="iName" type="text" maxlength="40" autocomplete="off">
+  <label class="lab" for="iSlot">Section</label><select id="iSlot"></select>
+  <div class="two"><button class="btn danger" id="iDel" type="button">Delete</button><button class="btn pri" id="iSave" type="button">Save</button></div>
+  <button class="btn wide" id="iCancel" type="button">Cancel</button>
+</div></dialog>
+
+<input id="fCam" type="file" accept="image/*" capture="user" hidden>
+<input id="fLib" type="file" accept="image/*" hidden>
+<input id="fClo" type="file" accept="image/*" multiple hidden>
+
+<script src="vendor/mediapipe/pose/pose.js"></script>
+<script src="js/store.js"></script>
+<script src="js/pose.js"></script>
+<script src="js/gen.js"></script>
+<script src="js/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "my-tryon",
+  "version": "1",
+  "model": "tryon.onnx",
+  "width": 512,
+  "height": 768,
+  "range": "-1..1",
+  "inputs": { "person": "person", "garment": "garment", "mask": "mask" },
+  "output": null,
+  "composite": true
+}

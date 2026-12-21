@@ -1,0 +1,4 @@
+MediaPipe Pose (legacy solution), package @mediapipe/pose 0.5.1675469404
+Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+The files in vendor/mediapipe/pose/ are unmodified copies from the npm package.
