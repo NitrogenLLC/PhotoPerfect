@@ -1,4 +1,4 @@
-# PhotoPerfect — a Nitrogen product
+# PhotoPerfect
 
 Phone-first virtual try-on PWA. All AI runs on the device (MediaPipe Pose, vendored in `vendor/`). No uploads, no CDN, no cloud calls at runtime.
 
