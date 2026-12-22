@@ -668,7 +668,7 @@
     if (genBusy || !hasImg || !layers.length) return;
     genBusy = true; genUI(); genProgress('Checking for the on-device model…', null);
     var mytoken = token;
-    M.gen.run({ base: base, layers: layerDescs(), onProgress: genProgress }).then(function (out) {
+    M.gen.run({ t: 100 + (+$('genStrR').value) / 100 * 600, base: base, layers: layerDescs(), onProgress: genProgress }).then(function (out) {
       if (mytoken !== token) return;
       genImg = out; haptic();
     }).catch(function (e) {

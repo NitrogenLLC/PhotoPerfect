@@ -214,7 +214,11 @@
   function gauss(n, seed) { var r = rng(seed), f = new Float32Array(n); for (var i = 0; i < n; i += 2) { var u = Math.max(r(), 1e-9), v = r(), m = Math.sqrt(-2 * Math.log(u)); f[i] = m * Math.cos(6.283185307 * v); if (i + 1 < n) f[i + 1] = m * Math.sin(6.283185307 * v); } return f; }
 
   /* Refine: lay the garments on the photo (Overlay), then let a small one-step diffusion model re-render that area. */
+  /* Noise level for any timestep (Stable Diffusion's scaled-linear schedule, which SDXS uses). */
+  function acp(t) { var s = Math.sqrt(0.00085), e = Math.sqrt(0.012), a = 1, i; for (i = 0; i <= t; i++) { var v = s + (e - s) * i / 999; a *= 1 - v * v; } return a; }
   function runRefine(ort, S, o, prog) {
+    var TS = cfg.ts, AB = cfg.ab;
+    if (o.t) { TS = [Math.round(o.t)]; AB = [acp(TS[0])]; }
     var bw = o.base.width, bh = o.base.height, SZ = cfg.size, dil = Math.max(2, bw * cfg.dilate);
     var over = mk(bw, bh), ox = over.getContext('2d'); ox.drawImage(o.base, 0, 0);
     var mask = mk(bw, bh), mx = mask.getContext('2d');
@@ -232,19 +236,19 @@
     return new Promise(function (r) { setTimeout(r, 30); }).then(function () {
       return S.enc.run({ image: toTensor(ort, crop, 1) });
     }).then(function (eo) {
-      var lat = eo[S.enc.outputNames[0]], n = lat.data.length, x0t = lat.data, noise = gauss(n, cfg.seed), xt = new Float32Array(n), a = cfg.ab[0], i;
+      var lat = eo[S.enc.outputNames[0]], n = lat.data.length, x0t = lat.data, noise = gauss(n, cfg.seed), xt = new Float32Array(n), a = AB[0], i;
       for (i = 0; i < n; i++) xt[i] = Math.sqrt(a) * x0t[i] + Math.sqrt(1 - a) * noise[i];
       var step = 0, pred = x0t;
       function next() {
-        if (step >= cfg.ts.length) return pred;
-        var t = cfg.ts[step], ab = cfg.ab[step], feeds = { sample: new ort.Tensor('float32', xt, lat.dims), timestep: new ort.Tensor('float32', new Float32Array([t]), [1]), encoder_hidden_states: S.prompt };
-        prog('Generating' + (cfg.ts.length > 1 ? ' (step ' + (step + 1) + ' of ' + cfg.ts.length + ')' : '') + '…', null);
+        if (step >= TS.length) return pred;
+        var t = TS[step], ab = AB[step], feeds = { sample: new ort.Tensor('float32', xt, lat.dims), timestep: new ort.Tensor('float32', new Float32Array([t]), [1]), encoder_hidden_states: S.prompt };
+        prog('Generating' + (TS.length > 1 ? ' (step ' + (step + 1) + ' of ' + TS.length + ')' : '') + '…', null);
         return new Promise(function (r) { setTimeout(r, 30); }).then(function () { return S.unet.run(feeds); }).then(function (uo) {
           var out = uo[S.unet.outputNames[0]].data, sa = Math.sqrt(ab), sb = Math.sqrt(1 - ab), j;
           pred = new Float32Array(n);
           for (j = 0; j < n; j++) pred[j] = cfg.pred === 'v_prediction' ? sa * xt[j] - sb * out[j] : (xt[j] - sb * out[j]) / sa;
           step++;
-          if (step < cfg.ts.length) { var an = cfg.ab[step], nz = gauss(n, cfg.seed + step); for (j = 0; j < n; j++) xt[j] = Math.sqrt(an) * pred[j] + Math.sqrt(1 - an) * nz[j]; }
+          if (step < TS.length) { var an = AB[step], nz = gauss(n, cfg.seed + step); for (j = 0; j < n; j++) xt[j] = Math.sqrt(an) * pred[j] + Math.sqrt(1 - an) * nz[j]; }
           return next();
         });
       }
