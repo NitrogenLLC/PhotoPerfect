@@ -161,3 +161,100 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 #onbGrid .btn{min-height:44px;padding:8px 18px;border-radius:99px}
 
 .noclothes #empty .hero,.noclothes #empty .tip,.noclothes #empty p{display:none}
+
+/* ===== One UI-style skin (Samsung Gallery inspired: big title, round everything, flat colour, calm surfaces) ===== */
+html,body{font-family:"SamsungOne","Samsung Sharp Sans",Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;letter-spacing:0}
+#app{background:var(--bg)}
+@media (min-width:600px){body{background:var(--bg)}#app{border:0;box-shadow:0 0 0 1px var(--line)}}
+.btn{border:0;background:var(--panel2);border-radius:99px;min-height:48px;padding:10px 22px;font-weight:600}
+.btn.pri{background:var(--ac);color:var(--on)}
+.btn.ghost{background:none}
+.btn.danger{color:#ff4d4f}
+
+/* title bar */
+#bar{padding:calc(14px + env(safe-area-inset-top)) 12px 4px 22px;align-items:flex-end}
+.logo{display:none}
+.brand b{font-size:31px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.brand small{font-size:13px;margin-top:2px;letter-spacing:0}
+.acts{gap:0;padding-bottom:2px}
+.ib{width:42px;height:42px;border-radius:50%}
+.ib svg{width:23px;height:23px;stroke-width:1.8}
+.ib:active{background:var(--panel2)}
+
+/* tabs, like Pictures / Albums / Stories */
+#modes{background:none;border:0;padding:0;margin:8px 20px 10px;gap:8px;justify-content:flex-start}
+#modes button{flex:none;padding:9px 20px;border-radius:99px;font-size:16px;font-weight:600;color:var(--tx);background:none}
+#modes button small{display:none}
+#modes button.on{background:var(--tx);color:var(--bg);box-shadow:none}
+
+/* photo card */
+#stage{margin:0 12px}
+#canvases{border-radius:28px;box-shadow:var(--shadow)}
+#empty{padding:30px 22px 12px;background:var(--panel);border-radius:28px;inset:0 0 6px 0}
+#empty .hero{width:76px;height:76px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ac) 14%,var(--panel2));margin-bottom:10px}
+#empty h1{font-size:25px;font-weight:600;letter-spacing:-.025em}
+#empty p{color:var(--mut)}
+.ctas{max-width:300px;gap:10px}
+.chip,.fab{border:0;background:color-mix(in srgb,var(--panel) 80%,transparent);box-shadow:var(--shadow);left:12px;top:12px}
+.fab{left:auto;right:12px}
+.chip{border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--tx)}
+#ios{border:0;border-radius:22px;box-shadow:var(--shadow)}
+#tools{border:0;border-radius:30px;padding:6px;box-shadow:0 10px 30px -12px #0006;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+#tools button{border-radius:22px;font-size:11px;min-width:60px}
+#toast{border-radius:99px;padding:11px 20px;background:var(--tx);color:var(--bg)}
+#genbar .btn{box-shadow:0 10px 30px -12px #0007}
+#genHint{border:0;border-radius:99px;box-shadow:var(--shadow);padding:9px 16px}
+.gpc{border:0;border-radius:32px;padding:24px 22px;box-shadow:0 24px 60px -20px #000a}
+.gpb{height:8px}.gpb i{background:var(--ac)}
+
+/* closet sheet */
+#sheet{border:0;border-radius:34px 34px 0 0;margin-top:8px;box-shadow:0 -10px 40px -22px #0004}
+#grab{height:30px}#grab i{width:40px;height:5px;background:color-mix(in srgb,var(--mut) 40%,transparent)}
+#chips{gap:8px;padding:0 18px 10px}
+.cb{border:0;background:var(--panel2);color:var(--tx);padding:9px 18px;font-size:15px;font-weight:500}
+.cb.on{background:var(--ac);color:var(--on);font-weight:600}
+.rowh{padding:10px 20px 2px;align-items:center}
+.rowh h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.rowh h3 span{font-size:14px;font-weight:400}
+.rowh button{font-size:15px;font-weight:600;padding:6px 4px}
+.scroller{gap:12px;padding:8px 20px 16px;scroll-padding:0 20px}
+.card{width:104px;gap:7px}
+.th{height:122px;border:0;border-radius:26px;background:var(--panel2)}
+.card[aria-pressed=true] .th{background:color-mix(in srgb,var(--ac) 14%,var(--panel2));box-shadow:inset 0 0 0 3px var(--ac)}
+.ck{top:8px;right:8px;width:24px;height:24px;box-shadow:0 0 0 2px var(--panel2)}
+.ck svg{width:13px;height:13px}
+.nm{font-size:13px;text-align:center;color:var(--tx)}
+.card[aria-pressed=true] .nm{font-weight:600}
+.card.add .th{border:2px dashed color-mix(in srgb,var(--ac) 55%,transparent);background:none;border-radius:26px}
+.card.add .nm{color:var(--ac);font-weight:600}
+#onb .hero{border:0;border-radius:50%;width:72px;height:72px;background:color-mix(in srgb,var(--ac) 14%,var(--panel2))}
+#onb h2{font-size:24px;font-weight:600}
+#onb .lab{text-transform:none;letter-spacing:0;font-size:14px}
+#onbGrid .btn{padding:10px 22px;font-size:15.5px}
+
+/* dialogs float like One UI pop-ups */
+dialog{width:calc(100% - 24px);max-width:536px;margin:auto auto calc(12px + env(safe-area-inset-bottom));border-radius:34px;padding-bottom:0;box-shadow:0 24px 70px -20px #000a}
+dialog::backdrop{background:#0007}
+.dl{padding:26px 22px 20px;gap:14px}
+.dl h2{font-size:22px;font-weight:600;text-align:center;letter-spacing:-.02em}
+.kv{border-bottom:0;background:var(--panel2);padding:13px 16px;border-radius:18px;font-size:15px}
+.kv + .kv{margin-top:-6px}
+.dl input[type=text],.dl select{border:0;border-radius:18px;padding:14px 16px}
+input[type=range]::-webkit-slider-thumb{border-color:var(--panel);box-shadow:0 2px 6px #0004}
+#modes{align-items:center}
+#modes .hist{margin-left:auto;display:flex}
+#modes .hist .ib{width:44px;height:44px;border-radius:50%}
+#modes .hist .ib:not(:disabled){background:var(--panel2)}
+#modes .hist .ib + .ib{margin-left:6px}
+.brand b{font-size:30px}
+#toast{bottom:auto;top:66px;transform:translate(-50%,-8px)}
+#toast.on{transform:translate(-50%,0)}
+#modes .hist button{padding:0;flex:none;display:grid;place-items:center;font-size:inherit;color:var(--tx);background:var(--panel2);box-shadow:none;gap:0}
+#modes .hist button:disabled{background:none;opacity:.3}
+#modes .hist button svg{width:23px;height:23px}
+
+#genMix{display:flex;align-items:center;gap:10px;width:100%;padding:2px 6px 8px;font-size:13px;font-weight:600;color:var(--mut)}
+#genMix[hidden]{display:none}
+#genMix input{flex:1;accent-color:var(--ac);height:28px}
+#genbar{flex-wrap:wrap}
+#genMix{order:-1}
