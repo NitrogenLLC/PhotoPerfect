@@ -25,7 +25,7 @@ jobs:
       - name: Install
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install diffusers transformers onnx onnxconverter-common safetensors pillow numpy
+          pip install diffusers transformers onnx onnxruntime onnxconverter-common safetensors pillow numpy
       - name: Convert model
         run: python tools/sdxs_tools.py export --out out --repo "${{ inputs.repo }}" --timesteps "${{ inputs.timesteps }}"
       - name: Save result
