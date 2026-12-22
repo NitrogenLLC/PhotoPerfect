@@ -260,3 +260,4 @@ input[type=range]::-webkit-slider-thumb{border-color:var(--panel);box-shadow:0 2
 #genMix{order:-1}
 #genStr{display:flex;align-items:center;gap:10px;width:100%;padding:2px 6px 0;font-size:13px;font-weight:600;color:var(--mut);order:-2}
 #genStr input{flex:1;accent-color:var(--ac);height:28px}
+#genStr[hidden]{display:none}
