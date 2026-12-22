@@ -1,0 +1,4 @@
+"unet": "https://huggingface.co/NitrogenLLC/photoperfect-sdxs-onnx/resolve/main/unet.onnx",
+"vaeEncoder": "https://huggingface.co/NitrogenLLC/photoperfect-sdxs-onnx/resolve/main/vae_encoder.onnx",
+"vaeDecoder": "https://huggingface.co/NitrogenLLC/photoperfect-sdxs-onnx/resolve/main/vae_decoder.onnx",
+"promptEmbeds": "https://huggingface.co/NitrogenLLC/photoperfect-sdxs-onnx/resolve/main/prompt_embeds.bin",
