@@ -255,8 +255,29 @@
     }).then(function (dout) {
       var res = fromTensor(dout[S.dec.outputNames[0]], 1);
       var up = mk(bw, bh), ux = up.getContext('2d'); ux.imageSmoothingQuality = 'high'; ux.drawImage(res, 0, 0, res.width, res.height, sx0, sy0, sd, sd);
-      var m = soften(mask, Math.max(4, bw * 0.01)); ux.globalCompositeOperation = 'destination-in'; ux.drawImage(m, 0, 0);
-      var fin = mk(bw, bh), fx = fin.getContext('2d'); fx.drawImage(over, 0, 0); fx.drawImage(up, 0, 0); return fin;
+      var m = soften(mask, Math.max(4, bw * 0.01));
+      var fin = mk(bw, bh), fx = fin.getContext('2d'); fx.drawImage(over, 0, 0);
+      /* Keep the garment's sharp detail (logos, prints, edges) and let the model supply colour, light and shading. */
+      function reg(src, sw, sh, sxx, syy, sww, shh) { var c = mk(sd, sd); c.getContext('2d').drawImage(src, sxx, syy, sww, shh, 0, 0, sd, sd); return c; }
+      function lp(c) { var q = Math.max(8, Math.round(sd / 9)), a = mk(q, q), b = mk(sd, sd); a.getContext('2d').drawImage(c, 0, 0, q, q); var bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, sd, sd); return b; }
+      function px(c) { return c.getContext('2d').getImageData(0, 0, sd, sd).data; }
+      var cO = reg(over, bw, bh, sx0, sy0, sd, sd), cG = reg(res, res.width, res.height, 0, 0, res.width, res.height), cM = reg(m, bw, bh, sx0, sy0, sd, sd);
+      var dO = px(cO), dG = px(cG), dM = px(cM), lO = px(lp(cO)), lG = px(lp(cG)), outD = fx.createImageData(sd, sd), od = outD.data;
+      fin.remix = function (k) {
+        k = Math.max(0, Math.min(1, k)); var n = sd * sd, i, j, c, a, v, g, h;
+        for (i = 0; i < n; i++) {
+          j = i * 4; a = dM[j + 3] / 255;
+          for (c = 0; c < 3; c++) {
+            g = dG[j + c]; h = lG[j + c] + (dO[j + c] - lO[j + c]);
+            v = g * (1 - k) + h * k; v = v < 0 ? 0 : v > 255 ? 255 : v;
+            od[j + c] = dO[j + c] * (1 - a) + v * a;
+          }
+          od[j + 3] = 255;
+        }
+        fx.putImageData(outD, sx0, sy0);
+      };
+      fin.remix(0.7);
+      return fin;
     });
   }
 

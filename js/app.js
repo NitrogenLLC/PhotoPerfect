@@ -652,6 +652,7 @@
     $('genGo').disabled = !layers.length;
     $('genGo').querySelector('span').textContent = genImg ? 'Regenerate' : 'Generate look';
     $('genEdit').hidden = !genImg;
+    $('genMix').hidden = !(genImg && genImg.remix);
     $('genHint').hidden = !(on && !layers.length && !genImg);
   }
   function genProgress(text, frac) {
@@ -661,6 +662,7 @@
   function layerDescs() {
     return layers.filter(function (L) { return !L.hidden; }).map(function (L) { var s = lsize(L); return { img: L.img, x: L.x, y: L.y, w: s.w, h: s.h, rot: L.rot, flip: L.flip, slot: L.slot, name: L.name }; });
   }
+  $('genRange').addEventListener('input', function () { if (genImg && genImg.remix) { genImg.remix(this.value / 100); render(); } });
   $('genEdit').addEventListener('click', function () { genImg = null; render(); });
   $('genGo').addEventListener('click', function () {
     if (genBusy || !hasImg || !layers.length) return;
