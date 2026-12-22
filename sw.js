@@ -1,7 +1,7 @@
 /* PhotoPerfect service worker.
  * Precaches the app shell and the on-device AI files so the app works fully offline.
  * To ship an update: change VERSION below (any edit to the files list or code needs a new VERSION). */
-const VERSION = 'mirrored-v13';
+const VERSION = 'mirrored-v14';
 const SHELL_CACHE = VERSION + '-shell';
 const AI_CACHE = VERSION + '-ai';
 const RUN_CACHE = VERSION + '-run';
