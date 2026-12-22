@@ -105,17 +105,25 @@
         });
       });
     }).then(function (s) { session = s; return s; }).catch(function (e) {
-      sessionP = null; if (e && e.code !== 'no-model') setState('failed'); throw e && e.code ? e : fail('load', 'This device could not start the model.');
+      sessionP = null; if (e && e.code !== 'no-model') setState('failed'); throw e && e.code ? e : fail('load', 'This device could not start the model. ' + why(e));
     });
     return sessionP;
   }
 
-  function mkSession(ort, buf) {
-    var eps = navigator.gpu ? ['webgpu', 'wasm'] : ['wasm'], u = new Uint8Array(buf);
-    return ort.InferenceSession.create(u, { executionProviders: eps, graphOptimizationLevel: 'all' }).catch(function (e) {
-      if (eps.length > 1) return ort.InferenceSession.create(u, { executionProviders: ['wasm'] });
-      throw e;
-    });
+  function why(e) { var m = String((e && (e.message || e)) || 'unknown'); return m.replace(/\s+/g, ' ').slice(0, 170); }
+  function mkSession(ort, buf, name) {
+    var u = new Uint8Array(buf), first = null;
+    function wasm() {
+      return ort.InferenceSession.create(u, { executionProviders: ['wasm'] });
+    }
+    function bad(e) {
+      if (window.console) console.error('PhotoPerfect: could not start ' + name, e, first);
+      var d = first ? 'WebGPU: ' + why(first) + ' | CPU: ' + why(e) : why(e);
+      throw fail('load', 'Could not start the ' + name + ' model. ' + d);
+    }
+    if (!navigator.gpu) return wasm().catch(bad);
+    return ort.InferenceSession.create(u, { executionProviders: ['webgpu'], graphOptimizationLevel: 'all' })
+      .catch(function (e) { first = e; return wasm(); }).catch(bad);
   }
   function loadRefine(ort, onProgress) {
     ort.env.wasm.wasmPaths = abs('vendor/ort/', location.href);
@@ -126,8 +134,8 @@
       return p.then(function () { return getBytes(cfg[x[0]], cfg[x[0]] + '#' + cfg.version, onProgress, x[1]).then(function (b) { got[x[0]] = b; }); });
     }, Promise.resolve()).then(function () {
       onProgress && onProgress('Preparing the model…', null);
-      return mkSession(ort, got.enc).then(function (e) { got.encS = e; return mkSession(ort, got.dec); })
-        .then(function (d) { got.decS = d; return mkSession(ort, got.unet); });
+      return mkSession(ort, got.enc, 'image encoder').then(function (e) { got.encS = e; return mkSession(ort, got.dec, 'image decoder'); })
+        .then(function (d) { got.decS = d; return mkSession(ort, got.unet, 'main'); });
     }).then(function (u) {
       var pe = new Float32Array(got.prompt.slice(0));
       return { refine: true, enc: got.encS, dec: got.decS, unet: u, prompt: new ort.Tensor('float32', pe, cfg.pdims) };
