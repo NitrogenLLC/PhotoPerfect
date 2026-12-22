@@ -1,6 +1,5 @@
 # converted Generate model files: build them with tools/sdxs_tools.py or the "Build Generate model" workflow
 models/tryon/*.onnx
 models/tryon/*.bin
-models/tryon/manifest.json
 out/
 __pycache__/
