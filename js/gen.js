@@ -12,31 +12,38 @@
   function abs(u, base) { return new URL(u, base).href; }
 
   /* Is there a model installed next to the app? */
+  var HF_MANIFEST = 'https://huggingface.co/NitrogenLLC/photoperfect-sdxs-onnx/resolve/main/manifest.json';
+  function parse(j, base) {
+    if (!j) return false;
+    if (j.type === 'refine') {
+      var R = function (f) { return abs(f, base); };
+      var c = { type: 'refine', name: j.name || 'refine', version: String(j.version || '1'), size: j.size || 512,
+        unet: R(j.unet), enc: R(j.vaeEncoder), dec: R(j.vaeDecoder), prompt: R(j.promptEmbeds), pdims: j.promptDims || [1, 77, 768],
+        ts: j.timesteps || [500], ab: j.alphasCumprod || [], fp16: !!j.fp16, pred: j.predictionType || 'epsilon', seed: j.seed == null ? 7 : j.seed,
+        dilate: j.dilate == null ? 0.02 : j.dilate };
+      if (!c.ab.length || c.ab.length !== c.ts.length) return false;
+      cfg = c; return true;
+    }
+    if (!j.model) return false;
+    cfg = { type: 'tryon',
+      name: j.name || 'tryon', version: String(j.version || '1'), width: j.width || 512, height: j.height || 768,
+      model: abs(j.model, base), external: (j.externalData || []).map(function (f) { return { path: f, url: abs(f, abs(j.model, base)) }; }),
+      inPerson: (j.inputs && j.inputs.person) || 'person', inGarment: (j.inputs && j.inputs.garment) || 'garment', inMask: (j.inputs && j.inputs.mask) || 'mask',
+      output: j.output || null, range: j.range === '0..1' ? 0 : 1, composite: j.composite !== false, dilate: j.dilate == null ? 0.03 : j.dilate
+    };
+    return true;
+  }
+
+  /* Is there a model? Look next to the app first; if that manifest is missing or incomplete, use the public one on Hugging Face. */
   function probe() {
     if (cfg) return Promise.resolve(state);
-    return fetch(MANIFEST, { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw 0; return r.json();
-    }).then(function (j) {
-      if (!j) throw 0;
-      var base = abs(MANIFEST, location.href);
-      if (j.type === 'refine') {
-        var R = function (f) { return abs(f, base); };
-        cfg = { type: 'refine', name: j.name || 'refine', version: String(j.version || '1'), size: j.size || 512,
-          unet: R(j.unet), enc: R(j.vaeEncoder), dec: R(j.vaeDecoder), prompt: R(j.promptEmbeds), pdims: j.promptDims || [1, 77, 768],
-          ts: j.timesteps || [500], ab: j.alphasCumprod || [], fp16: !!j.fp16, pred: j.predictionType || 'epsilon', seed: j.seed == null ? 7 : j.seed,
-          dilate: j.dilate == null ? 0.02 : j.dilate };
-        if (!cfg.ab.length || cfg.ab.length !== cfg.ts.length) throw 0;
-        setState('ready'); return state;
-      }
-      if (!j.model) throw 0;
-      cfg = { type: 'tryon',
-        name: j.name || 'tryon', version: String(j.version || '1'), width: j.width || 512, height: j.height || 768,
-        model: abs(j.model, base), external: (j.externalData || []).map(function (f) { return { path: f, url: abs(f, abs(j.model, base)) }; }),
-        inPerson: (j.inputs && j.inputs.person) || 'person', inGarment: (j.inputs && j.inputs.garment) || 'garment', inMask: (j.inputs && j.inputs.mask) || 'mask',
-        output: j.output || null, range: j.range === '0..1' ? 0 : 1, composite: j.composite !== false, dilate: j.dilate == null ? 0.03 : j.dilate
-      };
-      setState('ready'); return state;
-    }).catch(function () { setState('missing'); return state; });
+    function tryUrl(u) {
+      return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { return parse(j, abs(u, location.href)); }).catch(function () { return false; });
+    }
+    return tryUrl(MANIFEST).then(function (ok) { return ok || tryUrl(HF_MANIFEST); }).then(function (ok) {
+      setState(ok ? 'ready' : 'missing'); return state;
+    });
   }
 
   /* Download once, then serve from the device cache. */
