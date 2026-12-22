@@ -28,7 +28,7 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function normRot(r) { while (r > 180) r -= 360; while (r < -180) r += 360; return r; }
   function haptic() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* ignore */ } }
-  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 3600); }
+  function toast(m) { var t = $('toast'), long = m.length > 90; t.textContent = m; t.style.borderRadius = long ? '18px' : ''; t.style.userSelect = 'text'; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, long ? 15000 : 3600); }
   function ai(kind, text, fadeMs) {
     var c = $('ai'); clearTimeout(aiT); c.className = 'chip ' + kind; c.querySelector('span').textContent = text;
     if (fadeMs) aiT = setTimeout(function () { c.classList.add('fade'); }, fadeMs);
@@ -240,12 +240,12 @@
     if (!sel || showOrig || op || pinch || (mode === 'generate' && genImg)) return;
     var k = kScale(), s = lsize(sel), lw = 1.8 * k, H = handles(sel, k);
     gctx.save(); gctx.translate(sel.x, sel.y); gctx.rotate(sel.rot * Math.PI / 180);
-    gctx.setLineDash([7 * k, 5 * k]); gctx.lineWidth = lw; gctx.strokeStyle = '#3dd6c4'; gctx.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); gctx.restore();
-    gctx.lineWidth = lw; gctx.strokeStyle = '#3dd6c4'; gctx.setLineDash([]);
+    gctx.setLineDash([7 * k, 5 * k]); gctx.lineWidth = lw; gctx.strokeStyle = '#3e91ff'; gctx.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); gctx.restore();
+    gctx.lineWidth = lw; gctx.strokeStyle = '#3e91ff'; gctx.setLineDash([]);
     gctx.beginPath(); gctx.moveTo(H.top.x, H.top.y); gctx.lineTo(H.rot.x, H.rot.y); gctx.stroke();
     gctx.fillStyle = '#fff';
     H.corners.forEach(function (q) { gctx.beginPath(); gctx.arc(q.x, q.y, sel._hr, 0, 7); gctx.fill(); gctx.stroke(); });
-    gctx.fillStyle = '#3dd6c4'; gctx.beginPath(); gctx.arc(H.rot.x, H.rot.y, sel._hr * 1.2, 0, 7); gctx.fill();
+    gctx.fillStyle = '#3e91ff'; gctx.beginPath(); gctx.arc(H.rot.x, H.rot.y, sel._hr * 1.2, 0, 7); gctx.fill();
     gctx.strokeStyle = '#04201c'; gctx.lineWidth = 2 * k; gctx.beginPath(); gctx.arc(H.rot.x, H.rot.y, sel._hr * 0.5, Math.PI * 0.2, Math.PI * 1.7); gctx.stroke();
   }
   function toolsUI() { $('tools').hidden = !(sel && hasImg && !showOrig && !(mode === 'generate' && genImg)); }
