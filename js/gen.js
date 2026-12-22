@@ -285,8 +285,44 @@
     });
   }
 
+  /* Classic, instant "worn" look (no model): the garment takes the photo's own light and folds. */
+  function runRelight(o, prog) {
+    prog('Matching the light…', null);
+    var W = o.base.width, H = o.base.height, n = W * H, i, j;
+    var gl = mk(W, H), gx = gl.getContext('2d'); o.layers.forEach(function (L) { drawL(gx, L, 0); });
+    function lpf(c, div) { var q = Math.max(2, Math.round(W / div)), a = mk(q, Math.max(2, Math.round(H * q / W))), b = mk(W, H); a.getContext('2d').imageSmoothingQuality = 'high'; a.getContext('2d').drawImage(c, 0, 0, a.width, a.height); var bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, W, H); return b; }
+    function px(c) { return c.getContext('2d').getImageData(0, 0, W, H).data; }
+    var P = px(o.base), G = px(gl), L1 = px(lpf(o.base, 14)), L2 = px(lpf(o.base, 45));
+    var yP = new Float32Array(n), y1 = new Float32Array(n), y2 = new Float32Array(n), sum = 0, cnt = 0;
+    for (i = 0; i < n; i++) {
+      j = i * 4;
+      yP[i] = 0.299 * P[j] + 0.587 * P[j + 1] + 0.114 * P[j + 2];
+      y1[i] = 0.299 * L1[j] + 0.587 * L1[j + 1] + 0.114 * L1[j + 2];
+      y2[i] = 0.299 * L2[j] + 0.587 * L2[j + 1] + 0.114 * L2[j + 2];
+      if (G[j + 3] > 128) { sum += y1[i]; cnt++; }
+    }
+    if (!cnt) throw fail('empty', 'Add a garment first.');
+    var ref = Math.max(20, sum / cnt);
+    var fin = mk(W, H), fx = fin.getContext('2d'), od = fx.createImageData(W, H), d = od.data;
+    fin.remix = function (k) {
+      k = Math.max(0, Math.min(1, k));
+      for (var i = 0, j, a, c, ill, hf, v; i < n; i++) {
+        j = i * 4; a = G[j + 3] / 255;
+        if (a === 0) { d[j] = P[j]; d[j + 1] = P[j + 1]; d[j + 2] = P[j + 2]; d[j + 3] = 255; continue; }
+        ill = y1[i] / ref; ill = ill < 0.55 ? 0.55 : ill > 1.5 ? 1.5 : ill; ill = 1 + (ill - 1) * k;
+        hf = (yP[i] - y2[i]) * k * 0.9;
+        for (c = 0; c < 3; c++) { v = G[j + c] * ill + hf; v = v < 0 ? 0 : v > 255 ? 255 : v; d[j + c] = P[j + c] * (1 - a) + v * a; }
+        d[j + 3] = 255;
+      }
+      fx.putImageData(od, 0, 0);
+    };
+    fin.remix(0.8);
+    return Promise.resolve(fin);
+  }
+
   function run(o) {
     var prog = o.onProgress || function () { };
+    if (!o.ai) return runRelight(o, prog);
     return load(prog).then(function (sess) {
       if (sess && sess.refine) return runRefine(window.ort, sess, o, prog);
       var ort = window.ort, cur = mk(o.base.width, o.base.height); cur.getContext('2d').drawImage(o.base, 0, 0);

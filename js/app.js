@@ -20,6 +20,7 @@
   var cv = $('cv'), ctx = cv.getContext('2d'), gd = $('gd'), gctx = gd.getContext('2d'), wrap = $('canvases');
   var base = document.createElement('canvas'), bctx = base.getContext('2d');
   var hasImg = false, body = null, isMannequin = false, layers = [], sel = null, uid = 0, showOrig = false, token = 0;
+  var AI = /[?&]ai=1/.test(location.search);
   var mode = 'overlay', genImg = null, genBusy = false;
   var hist = [], hi = -1, pointers = {}, op = null, pinch = null, userItems = [], toastT = 0, aiT = 0;
 
@@ -662,13 +663,14 @@
   function layerDescs() {
     return layers.filter(function (L) { return !L.hidden; }).map(function (L) { var s = lsize(L); return { img: L.img, x: L.x, y: L.y, w: s.w, h: s.h, rot: L.rot, flip: L.flip, slot: L.slot, name: L.name }; });
   }
+  if (AI) $('genStr').hidden = false;
   $('genRange').addEventListener('input', function () { if (genImg && genImg.remix) { genImg.remix(this.value / 100); render(); } });
   $('genEdit').addEventListener('click', function () { genImg = null; render(); });
   $('genGo').addEventListener('click', function () {
     if (genBusy || !hasImg || !layers.length) return;
     genBusy = true; genUI(); genProgress('Checking for the on-device model…', null);
     var mytoken = token;
-    M.gen.run({ t: 100 + (+$('genStrR').value) / 100 * 600, base: base, layers: layerDescs(), onProgress: genProgress }).then(function (out) {
+    M.gen.run({ ai: AI, t: 100 + (+$('genStrR').value) / 100 * 600, base: base, layers: layerDescs(), onProgress: genProgress }).then(function (out) {
       if (mytoken !== token) return;
       genImg = out; haptic();
     }).catch(function (e) {
