@@ -132,10 +132,16 @@ def export_onnx(mod, args, path, in_names, out_names):
     torch.onnx.export(mod, args, path, input_names=in_names, output_names=out_names, opset_version=17, dynamo=False, do_constant_folding=True)
 
 def to_fp16(path):
+    # onnxruntime's own converter (onnxconverter-common leaves mixed float/float16 nodes that browsers reject).
     import onnx
-    from onnxconverter_common import float16
+    from onnxruntime.transformers import float16
     m = onnx.load(path); m = float16.convert_float_to_float16(m, keep_io_types=True)
+    del m.graph.value_info[:]  # stale type hints are the usual cause of "type does not match" errors
     onnx.save(m, path)
+    import onnxruntime as ort  # must load cleanly, or the browser will refuse it too
+    so = ort.SessionOptions(); so.log_severity_level = 4
+    ort.InferenceSession(path, so, providers=["CPUExecutionProvider"])
+    print("  fp16 model passes the type check")
 
 def cmd_export(a):
     os.makedirs(a.out, exist_ok=True)
