@@ -333,5 +333,5 @@
     });
   }
 
-  M.gen = { probe: probe, load: load, run: run, status: function () { return state; }, onState: function (f) { listeners.push(f); }, _cfg: function () { return cfg; } };
+  M.gen = { _get: getBytes, _ort: loadOrt, _gauss: gauss, _drawL: drawL, probe: probe, load: load, run: run, status: function () { return state; }, onState: function (f) { listeners.push(f); }, _cfg: function () { return cfg; } };
 })();

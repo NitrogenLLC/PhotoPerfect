@@ -1,7 +1,7 @@
 /* PhotoPerfect service worker.
  * Precaches the app shell and the on-device AI files so the app works fully offline.
  * To ship an update: change VERSION below (any edit to the files list or code needs a new VERSION). */
-const VERSION = 'mirrored-v16';
+const VERSION = 'mirrored-v17';
 const SHELL_CACHE = VERSION + '-shell';
 const AI_CACHE = VERSION + '-ai';
 const RUN_CACHE = VERSION + '-run';
@@ -9,7 +9,7 @@ const RUN_CACHE = VERSION + '-run';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css',
-  'js/store.js', 'js/pose.js', 'js/gen.js', 'js/app.js',
+  'js/store.js', 'js/pose.js', 'js/gen.js', 'js/fashn.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 

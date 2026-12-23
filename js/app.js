@@ -20,7 +20,7 @@
   var cv = $('cv'), ctx = cv.getContext('2d'), gd = $('gd'), gctx = gd.getContext('2d'), wrap = $('canvases');
   var base = document.createElement('canvas'), bctx = base.getContext('2d');
   var hasImg = false, body = null, isMannequin = false, layers = [], sel = null, uid = 0, showOrig = false, token = 0;
-  var AI = /[?&]ai=1/.test(location.search);
+  var AI = /[?&]ai=1/.test(location.search), LIGHT = /[?&]light=1/.test(location.search);
   var mode = 'overlay', genImg = null, genBusy = false;
   var hist = [], hi = -1, pointers = {}, op = null, pinch = null, userItems = [], toastT = 0, aiT = 0;
 
@@ -595,7 +595,7 @@
   function refreshMenu() {
     var s = M.pose.state();
     $('mAi').textContent = s === 'ready' ? 'Ready' : s === 'failed' ? 'Unavailable' : s === 'loading' ? 'Loading…' : 'Starts when needed';
-    var gs = M.gen.status(); $('mGen').textContent = gs === 'ready' ? 'Ready' : gs === 'missing' ? 'Not installed' : gs === 'failed' ? 'Unavailable' : gs === 'unknown' ? 'Not checked' : 'Preparing…';
+    var gs = LIGHT ? M.gen.status() : M.fashn.state(); $('mGen').textContent = gs === 'ready' ? 'Ready' : gs === 'missing' ? 'Not installed' : gs === 'failed' ? 'Unavailable' : gs === 'unknown' ? 'Not checked' : 'Preparing…';
     $('mCloset').textContent = userItems.length + (userItems.length === 1 ? ' item' : ' items') + (M.store.persistent() ? '' : ' (not saved)');
     offlineReady().then(function (ok) { $('mOff').textContent = ok === null ? 'Not in this browser' : ok ? 'Yes' : ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) ? 'Getting ready…' : 'After install from the web'; });
   }
@@ -643,7 +643,7 @@
   function setMode(m) {
     mode = m; $('app').classList.toggle('gen', m === 'generate');
     [].forEach.call(document.querySelectorAll('#modes button'), function (b) { var on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    if (m === 'generate') { sel = null; M.gen.probe().then(refreshMenu); }
+    if (m === 'generate') { sel = null; (LIGHT ? M.gen : M.fashn).probe().then(refreshMenu); }
     render();
   }
   [].forEach.call(document.querySelectorAll('#modes button'), function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
@@ -663,14 +663,18 @@
   function layerDescs() {
     return layers.filter(function (L) { return !L.hidden; }).map(function (L) { var s = lsize(L); return { img: L.img, x: L.x, y: L.y, w: s.w, h: s.h, rot: L.rot, flip: L.flip, slot: L.slot, name: L.name }; });
   }
-  if (AI) $('genStr').hidden = false;
+  if (AI && LIGHT) $('genStr').hidden = false;
+  try { var ps = localStorage.getItem('pp_steps'); if (ps) $('genSpeed').value = ps; } catch (e) { /* ignore */ }
   $('genRange').addEventListener('input', function () { if (genImg && genImg.remix) { genImg.remix(this.value / 100); render(); } });
   $('genEdit').addEventListener('click', function () { genImg = null; render(); });
   $('genGo').addEventListener('click', function () {
     if (genBusy || !hasImg || !layers.length) return;
     genBusy = true; genUI(); genProgress('Checking for the on-device model…', null);
     var mytoken = token;
-    M.gen.run({ ai: AI, t: 100 + (+$('genStrR').value) / 100 * 600, base: base, layers: layerDescs(), onProgress: genProgress }).then(function (out) {
+    var steps = +$('genSpeed').value || 20;
+    try { localStorage.setItem('pp_steps', String(steps)); } catch (e) { /* ignore */ }
+    (LIGHT ? M.gen.run({ ai: AI, t: 100 + (+$('genStrR').value) / 100 * 600, base: base, layers: layerDescs(), onProgress: genProgress })
+      : M.fashn.run({ steps: steps, base: base, layers: layerDescs(), onProgress: genProgress })).then(function (out) {
       if (mytoken !== token) return;
       genImg = out; haptic();
     }).catch(function (e) {

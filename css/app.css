@@ -261,3 +261,5 @@ input[type=range]::-webkit-slider-thumb{border-color:var(--panel);box-shadow:0 2
 #genStr{display:flex;align-items:center;gap:10px;width:100%;padding:2px 6px 0;font-size:13px;font-weight:600;color:var(--mut);order:-2}
 #genStr input{flex:1;accent-color:var(--ac);height:28px}
 #genStr[hidden]{display:none}
+#genSpd{display:flex;align-items:center;gap:10px;width:100%;padding:2px 6px 0;font-size:13px;font-weight:600;color:var(--mut);order:-3}
+#genSpd select{flex:1;min-height:38px;border:0;border-radius:99px;padding:0 14px;background:var(--panel2);color:var(--tx);font:inherit;font-weight:600}
