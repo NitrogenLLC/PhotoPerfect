@@ -1,0 +1,42 @@
+name: Build FASHN VTON model
+on:
+  workflow_dispatch:
+    inputs:
+      check_run:
+        description: "Also run the finished fp16 file on the CPU and compare it with PyTorch (slow, about 15-40 min, but proves it works)"
+        type: boolean
+        default: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install einops safetensors onnx onnxruntime numpy huggingface_hub
+      - name: Get the model code and weights
+        run: |
+          git clone --depth 1 https://github.com/fashn-AI/fashn-vton-1.5 fashn-vton-1.5
+          python -c "from huggingface_hub import hf_hub_download as d; print(d('fashn-ai/fashn-vton-1.5','model.safetensors',local_dir='weights'))"
+          ls -la weights
+      - name: Export to fp16 ONNX
+        env:
+          FASHN_CHECK_RUN: ${{ inputs.check_run && '1' || '' }}
+        run: python tools/fashn_export.py --src fashn-vton-1.5/src/fashn_vton --weights weights/model.safetensors --out out
+      - name: Save result
+        uses: actions/upload-artifact@v4
+        with:
+          name: photoperfect-fashn
+          path: out/
+          retention-days: 7
+          compression-level: 0
